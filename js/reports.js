@@ -1,11 +1,12 @@
 /* Reports: customisable A4 reports with live preview, Print / Save as PDF (browser) and direct PDF download. */
 const HTML2PDF='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
-const RSEC=[['summary','Executive summary (KPIs)'],['monthly','Monthly revenue & collection (chart + table)'],['status','Status breakdown'],['register','Invoice register'],['payments','Payments received'],['ageing','Outstanding & ageing'],['tests','Test-wise analysis'],['category','Category-wise analysis'],['clients','Client-wise summary']];
-const RPRE={'Management summary':['summary','monthly','status','category','clients'],'Invoice register':['summary','register'],'Collection report':['summary','payments'],'Receivables / ageing':['summary','ageing'],'Test-wise analysis':['summary','tests','category'],'Client statement':['summary','register','payments','ageing']};
+const RSEC=[['summary','Executive summary (KPIs)'],['monthly','Monthly revenue & collection (chart + table)'],['status','Status breakdown'],['register','Invoice register'],['payments','Payments received'],['ageing','Outstanding & ageing'],['tests','Test-wise analysis'],['category','Category-wise analysis'],['clients','Client-wise summary'],['cycles','Test cycles & work distribution']];
+const RPRE={'Management summary':['summary','monthly','status','category','clients'],'Invoice register':['summary','register'],'Collection report':['summary','payments'],'Receivables / ageing':['summary','ageing'],'Test-wise analysis':['summary','tests','category'],'Client statement':['summary','register','payments','ageing'],'Test cycle report':['summary','cycles']};
 const RPER={month:'This month',lastmonth:'Last month',quarter:'This quarter',year:'This year',lastyear:'Last year',all:'All time',custom:'Custom range'};
 let RPT={title:'Management Report',sub:'',period:'year',from:'',to:'',status:'issued',client:'',sec:{summary:1,monthly:1,status:1,register:1},land:false,pad:false,sign:false,by:'',remarks:''};
 const fd=d=>d?new Date(d+'T00:00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'—';
 const rtag=s=>`<span class="rtag" style="background:${STC[s]||'#555'}">${s}</span>`;
+const rtag2=s=>`<span class="rtag" style="background:${CSC[s]||'#555'}">${esc(s)}</span>`;
 function rtbl(head,al,rows,tot){return`<table class="rt"><thead><tr>${head.map((h,k)=>`<th class="${al[k]||''}">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,k)=>`<td class="${al[k]||''}">${c}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${head.length}" class="c" style="padding:14px;color:#889">No records for the selected filters.</td></tr>`}${tot?`<tr class="tot">${tot.map((c,k)=>`<td class="${al[k]||''}">${c}</td>`).join('')}</tr>`:''}</tbody></table>`}
 function rptRange(){const t=new Date(),y=t.getFullYear(),m=t.getMonth(),iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),D=(a,b,c)=>new Date(a,b,c),p=RPT.period;
   if(p==='month')return[iso(D(y,m,1)),iso(D(y,m+1,0))];if(p==='lastmonth')return[iso(D(y,m-1,1)),iso(D(y,m,0))];
@@ -39,6 +40,12 @@ tests:D=>{const g={};D.inv.forEach(({i})=>i.items.forEach(x=>{const r=DB.rates.f
 category:D=>{const g={};D.inv.forEach(({i})=>i.items.forEach(x=>{const r=DB.rates.find(r=>r.code&&r.code===x.code),c=r?(r.cat||'Other'):'Custom items',o=g[c]=g[c]||{n:0,v:0};o.n+=+x.qty||0;o.v+=(+x.qty||0)*(+x.rate||0)}));
   const L=Object.entries(g).sort((a,b)=>b[1].v-a[1].v),sv=L.reduce((a,x)=>a+x[1].v,0),mx=Math.max(1,...L.map(x=>x[1].v));
   return['Category-wise analysis',rtbl(['Category','Qty','Billed value','Share',''],['','r','r','r',''],L.map(([c,o])=>[esc(c),o.n,money(o.v),(sv?o.v/sv*100:0).toFixed(1)+'%',`<span class="mb"><i style="width:${o.v/mx*100}%"></i></span>`]),['Total',L.reduce((a,x)=>a+x[1].n,0),money(sv),'100%',''])]},
+cycles:D=>{const C=(DB.cycles||[]).filter(c=>c.date>=D.a&&c.date<=D.b&&(!RPT.client||c.client===RPT.client)),dist={},tw={};
+  C.forEach(c=>{(c.teachers||['—']).forEach(k=>{tw[k]=(tw[k]||0)+1});(c.shares||[]).forEach(s=>dist[s.name]=(dist[s.name]||0)+(+c.testVal||0)*(+s.pct||0)/100)});
+  const sm=f=>C.reduce((a,c)=>a+f(c),0),dl=Object.entries(dist).sort((a,b)=>b[1]-a[1]);
+  return['Test cycles & work distribution',rtbl(['Cycle no.','Date','CRTC no.','Client','Test','Teacher(s)','Test value','Status'],['','','','','','','r','c'],C.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(c=>[esc(c.no),fd(c.date),esc(c.crtc||'—'),esc(c.client),esc(c.test),esc(tn(c)),money(c.testVal),rtag2(c.status)]),['Total ('+C.length+')','','','','','',money(sm(c=>+c.testVal||0)),''])
+   +'<div style="height:10px"></div>'+rtbl(['Work distribution (officers / staff)','Amount'],['','r'],dl.map(([n,v])=>[esc(n),money(v)]),['Total',money(dl.reduce((a,x)=>a+x[1],0))])
+   +'<div style="height:10px"></div>'+rtbl(['Teacher workload','Cycles'],['','r'],Object.entries(tw).sort((a,b)=>b[1]-a[1]).map(([n,v])=>[esc(n),v]),null)]},
 clients:D=>{const g={};D.inv.forEach(({i,t})=>{const k=i.client||'—',o=g[k]=g[k]||{n:0,a:0,p:0,d:0};o.n++;o.a+=t.total;o.p+=t.paid;o.d+=Math.max(0,t.due)});
   const L=Object.entries(g).sort((a,b)=>b[1].a-a[1].a),sm=f=>money(L.reduce((a,x)=>a+f(x[1]),0));
   return['Client-wise summary',rtbl(['Client','Invoices','Billed','Collected','Outstanding'],['','r','r','r','r'],L.map(([c,o])=>[esc(c),o.n,money(o.a),money(o.p),money(o.d)]),['Total',L.reduce((a,x)=>a+x[1].n,0),sm(o=>o.a),sm(o=>o.p),sm(o=>o.d)])]}};

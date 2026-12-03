@@ -295,3 +295,4 @@ tr {
 /* ----- branding ----- */
 .brand { display: flex; align-items: center; gap: 12px; }
 .brand img { height: 36px; width: auto; }
+.dup { display: none; color: var(--er); font-size: 12px; margin-top: 3px; line-height: 1.3; }

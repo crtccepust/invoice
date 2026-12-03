@@ -20,5 +20,5 @@ async function rpc(action,data={},ld){const u=API();if(!u)throw new Error('Serve
 function persist(){clearTimeout(timer);if(can('write'))timer=setTimeout(save,1200)}
 async function save(){if(!can('write'))return;
   try{stat('Saving…');const j=await rpc('data.put',{data:DB,ver:VER});VER=j.ver;stat('Saved ✔ '+new Date().toLocaleTimeString())}
-  catch(e){if(/conflict/.test(e.message)){alert('Another user saved changes first. The latest data will be reloaded – please repeat your last edit.');await loadData()}else if(/cannot delete/.test(e.message)){alert(e.message);await loadData()}else if(e.message!=='auth')stat('Save failed – check connection')}}
+  catch(e){if(/conflict/.test(e.message)){alert('Another user saved changes first. The latest data will be reloaded – please repeat your last edit.');await loadData()}else if(/cannot delete|Duplicate/.test(e.message)){alert(e.message);await loadData()}else if(e.message!=='auth')stat('Save failed – check connection')}}
 async function loadData(){const j=await rpc('data.get');VER=j.ver;DB={...structuredClone(DEFAULT),...j.data};mig();if(!j.data.invoices&&can('write'))persist();draw()}
