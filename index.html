@@ -8,17 +8,22 @@
 <meta name="theme-color" content="#0b5cab">
 <title>CRTC Invoice System</title>
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="stylesheet" href="css/style.css?v=1.4.3">
-<link rel="stylesheet" href="css/auth.css?v=1.4.3">
-<link rel="stylesheet" href="css/dashboard.css?v=1.4.3">
-<link rel="stylesheet" href="css/loader.css?v=1.4.3">
-<link rel="stylesheet" href="css/reports.css?v=1.4.3">
-<link rel="stylesheet" href="css/cycles.css?v=1.4.3">
-<link rel="stylesheet" href="css/print.css?v=1.4.3">
+<link rel="stylesheet" href="css/style.css?v=1.5.0">
+<link rel="stylesheet" href="css/auth.css?v=1.5.0">
+<link rel="stylesheet" href="css/dashboard.css?v=1.5.0">
+<link rel="stylesheet" href="css/loader.css?v=1.5.0">
+<link rel="stylesheet" href="css/reports.css?v=1.5.0">
+<link rel="stylesheet" href="css/cycles.css?v=1.5.0">
+<link rel="stylesheet" href="css/audit.css?v=1.5.0">
+<link rel="stylesheet" href="css/print.css?v=1.5.0">
 </head>
 <body>
 <noscript><p style="padding:20px">JavaScript is required to use the CRTC Invoice System.</p></noscript>
-<div id="auth"></div>
+<div id="auth">
+  <canvas id="net" aria-hidden="true"></canvas>
+  <div class="art" aria-hidden="true"><img src="assets/auth-art.svg" alt=""></div>
+  <div id="authbox"></div>
+</div>
 <div id="loader" role="status" aria-live="polite"><div class="ld-wrap"><span class="ld-ring"></span><span class="ld-ring ld-ring2"></span><img class="ld-logo" src="assets/favicon.svg" alt=""></div><div class="ld-msg"><span id="ldmsg">Connecting to server…</span><span class="ld-dots"><i></i><i></i><i></i></span></div></div>
 <header>
   <div class="brand"><img src="assets/logo-white.svg" alt="CRTC"><div><h1>CRTC Invoice System</h1><small id="sync">Not signed in</small></div></div>
@@ -29,23 +34,25 @@
 
 <!-- QR code library (cdnjs). To run fully offline, download it to assets/vendor/ and change this path. -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script src="js/config.js?v=1.4.3"></script>
-<script src="js/rates-data.js?v=1.4.3"></script>
-<script src="js/state.js?v=1.4.3"></script>
-<script src="js/api.js?v=1.4.3"></script>
-<script src="js/auth.js?v=1.4.3"></script>
-<script src="js/users.js?v=1.4.3"></script>
-<script src="js/calc.js?v=1.4.3"></script>
-<script src="js/router.js?v=1.4.3"></script>
-<script src="js/invoices.js?v=1.4.3"></script>
-<script src="js/rates.js?v=1.4.3"></script>
-<script src="js/clients.js?v=1.4.3"></script>
-<script src="js/dashboard.js?v=1.4.3"></script>
-<script src="js/reports.js?v=1.4.3"></script>
-<script src="js/cycles.js?v=1.4.3"></script>
-<script src="js/receipts.js?v=1.4.3"></script>
-<script src="js/settings.js?v=1.4.3"></script>
-<script src="js/verify.js?v=1.4.3"></script>
-<script src="js/main.js?v=1.4.3"></script>
+<script src="js/config.js?v=1.5.0"></script>
+<script src="js/rates-data.js?v=1.5.0"></script>
+<script src="js/state.js?v=1.5.0"></script>
+<script src="js/api.js?v=1.5.0"></script>
+<script src="js/particles.js?v=1.5.0"></script>
+<script src="js/auth.js?v=1.5.0"></script>
+<script src="js/users.js?v=1.5.0"></script>
+<script src="js/calc.js?v=1.5.0"></script>
+<script src="js/router.js?v=1.5.0"></script>
+<script src="js/invoices.js?v=1.5.0"></script>
+<script src="js/rates.js?v=1.5.0"></script>
+<script src="js/clients.js?v=1.5.0"></script>
+<script src="js/dashboard.js?v=1.5.0"></script>
+<script src="js/reports.js?v=1.5.0"></script>
+<script src="js/cycles.js?v=1.5.0"></script>
+<script src="js/receipts.js?v=1.5.0"></script>
+<script src="js/audit.js?v=1.5.0"></script>
+<script src="js/settings.js?v=1.5.0"></script>
+<script src="js/verify.js?v=1.5.0"></script>
+<script src="js/main.js?v=1.5.0"></script>
 </body>
 </html>

@@ -82,7 +82,7 @@ function vCycleEdit(){const c=CY;if(!c)return go('cycles');const S=CS(),R=DB.ros
   <div class="row" style="margin-top:6px"><button class="g" onclick="CY.shares.push({name:peopleOf('staff')[0]||'',pct:0});vCycleEdit()">+ Add person</button><button class="g" onclick="CY.shares=structuredClone(CS().shares);vCycleEdit()">Load default shares</button></div>
   <label>Remarks</label><textarea rows="3" oninput="CY.remarks=this.value">${esc(c.remarks)}</textarea>
   ${(c.hist||[]).length?`<h3 style="margin:14px 0 6px">History</h3><div class="tw"><table><tr><th>When</th><th>User</th><th>Change</th></tr>${c.hist.slice(0,8).map(h=>`<tr><td>${new Date(h.t).toLocaleString('en-GB')}</td><td>${esc(h.u)}</td><td>${esc(h.e)}</td></tr>`).join('')}</table></div>`:''}
-  <div class="row" style="margin-top:14px"><button onclick="cycSave(false)">Save</button><button class="g" onclick="cycSave(true)">Save &amp; view sheet</button><button class="g" onclick="go('cycles')">Cancel</button></div>`;cycShareUpd();cycTUpd()}
+  <div class="row" style="margin-top:14px"><button onclick="cycSave(false)">Save</button><button class="g" onclick="cycSave(true)">Save &amp; view sheet</button><button class="g" onclick="go('cycles')">Cancel</button>${!isNew&&can('del')?`<button class="g" onclick="histModal(CY.id,'Test cycle '+CY.no)">History</button>`:''}</div>`;cycShareUpd();cycTUpd()}
 function cycTAdd(n){if(n&&!CY.teachers.includes(n)){CY.teachers.push(n);cycEq()}vCycleEdit()}
 function cycTDel(k){CY.teachers.splice(k,1);cycEq();vCycleEdit()}
 function cycEq(){CY.tpct=eqPct(CY.teachers)}

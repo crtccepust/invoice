@@ -1,13 +1,13 @@
 /* Sign-in, registration, session handling, idle timeout and password modal. */
 function authView(mode='in',msg='',ok=false){document.body.classList.remove('in');
   const f=(id,l,t='text',ph='')=>t==='password'?pwField(id,l,ph,id=='rp1'||id=='rp2'?'new-password':'current-password'):`<div><label>${l}</label><input id="${id}" type="${t}" placeholder="${ph}" autocomplete="${id=='lem'?'username':'off'}"></div>`;
-  $('#auth').innerHTML=`<div class="acard"><img class="alogo-img" src="assets/logo.svg" alt="CRTC"><h2>CRTC Invoice System</h2><p class="mu" style="margin:0">Authorised users only</p>
+  $('#authbox').innerHTML=`<div class="acard"><img class="alogo-img" src="assets/logo.svg" alt="CRTC"><h2>CRTC Invoice System</h2><p class="mu" style="margin:0">Authorised users only</p>
   <div class="atabs"><button class="${mode=='in'?'on':''}" onclick="authView('in')">Sign in</button><button class="${mode=='reg'?'on':''}" onclick="authView('reg')">Register</button></div>
   <div id="am" class="amsg ${ok?'ok':'bad'}" style="${msg?'':'display:none'}">${esc(msg)}</div>
   ${mode=='in'?`<form onsubmit="doLogin();return false" novalidate><div class="agrid">${f('lem','Email','email')}${f('lpw','Password','password')}</div><button type="submit" class="afull">Sign in</button></form>`
   :`<form onsubmit="doRegister();return false" novalidate><div class="agrid">${f('rn','Full name *')}${f('ro','Organisation / department')}${f('rd','Designation')}${f('re','Email *','email')}${f('rph','Mobile','tel')}<div><label>Access requested</label><select id="rq2"><option value="faculty">Faculty – edit & delete invoices</option><option value="staff">Staff – edit; delete needs Admin approval</option><option value="viewer">Others – view only</option></select></div>${f('rp1','Password *','password','8+ characters, letters & numbers')}${f('rp2','Confirm password *','password')}</div><p class="mu" style="font-size:12px">Your registration is reviewed by CRTC. You can sign in after it is approved.</p><button type="submit" class="afull">Submit registration</button></form>`}
-  ${API_URL?'':`<details style="margin-top:14px"><summary class="mu">Server settings</summary><input id="apiu" value="${esc(localStorage.crtcApi||'')}" placeholder="Apps Script Web app URL"><button class="g" style="margin-top:6px" onclick="localStorage.crtcApi=$('#apiu').value.trim();am('Server URL saved.',true)">Save URL</button></details>`}</div>`;
-  const fe=$('#lem')||$('#rn');if(fe&&fe.focus)fe.focus()}
+  ${API_URL?'':`<details style="margin-top:14px"><summary class="mu">Server settings</summary><input id="apiu" value="${esc(localStorage.crtcApi||'')}" placeholder="Apps Script Web app URL"><button class="g" style="margin-top:6px" onclick="localStorage.crtcApi=$('#apiu').value.trim();am('Server URL saved.',true)">Save URL</button></details>`}</div><p class="auth-foot">© ${new Date().getFullYear()} CRTC · Authorised use only</p>`;
+  const fe=$('#lem')||$('#rn');if(fe&&fe.focus)fe.focus();startParticles()}
 function am(m,ok){const e=$('#am');e.textContent=m;e.className='amsg '+(ok?'ok':'bad');e.style.display='block'}
 async function doLogin(){const email=$('#lem').value.trim(),password=$('#lpw').value;if(!email||!password)return am('Enter your email and password.');
   loader('Signing in…');
@@ -28,7 +28,7 @@ async function logout(){try{await rpc('logout',{},'Signing out…')}catch(e){}if
 function resetIdle(){clearTimeout(idleT);if(SES)idleT=setTimeout(()=>{if(SES){rpc('logout').catch(()=>{});endSession('You were signed out after 30 minutes of inactivity.')}},30*60*1000)}
 ['click','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{if(SES)resetIdle()},{passive:true}));
 async function boot(){const x=sessionStorage.crtcSes;if(x){SES=JSON.parse(x);loader('Restoring your session…');try{await enter()}finally{unloader()}return}authView('in')}
-function modal(h){let m=$('#modal');if(!m){m=document.createElement('div');m.id='modal';document.body.appendChild(m)}m.className='mback';m.innerHTML=`<div class="mcard">${h}</div>`}
+function modal(h,wide){let m=$('#modal');if(!m){m=document.createElement('div');m.id='modal';document.body.appendChild(m)}m.className='mback';m.innerHTML=`<div class="mcard${wide?' wide':''}">${h}</div>`}
 function closeModal(){const m=$('#modal');if(m)m.remove()}
 function chpwModal(force){modal(`<h3 style="margin-top:0">${force?'Set a new password':'Change password'}</h3>${force?'<p class="mu">You must change your temporary password before continuing.</p>':''}${pwField('cp0','Current password','','current-password')}<div style="height:8px"></div>${pwField('cp1','New password','8+ characters, letters & numbers','new-password')}<div style="height:8px"></div>${pwField('cp2','Confirm new password','','new-password')}<div id="cpm" class="amsg bad" style="display:none;margin-top:8px"></div><div class="row" style="margin-top:12px"><button onclick="doChpw()">Update password</button>${force?'':'<button class="g" onclick="closeModal()">Cancel</button>'}</div>`)}
 async function doChpw(){const p=$('#cp1').value,m=$('#cpm'),bad=t=>{m.textContent=t;m.style.display='block'};

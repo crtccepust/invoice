@@ -86,9 +86,10 @@ function rptSave(){if(!can('write'))return alert('Only users who can edit data c
 function rptLoad(){const j=$('#rps').value;if(j==='')return;RPT={...RPT,...structuredClone(DB.rptPresets[+j].cfg)};vReports()}
 function rptDelPre(){const j=$('#rps').value;if(j===''||!can('write')||!confirm('Delete this template?'))return;DB.rptPresets.splice(+j,1);persist();vReports()}
 /** Print with real A4 page margins (same as the PDF download): injects @page rules just for this print job. */
-function rptPrint(){let st=document.getElementById('pgstyle');if(!st){st=document.createElement('style');st.id='pgstyle';document.head.appendChild(st)}
-  st.textContent='@media print{@page{size:A4 '+(RPT.land?'landscape':'portrait')+';margin:12mm 10mm 14mm}}@media print{@page{@bottom-center{content:"Page " counter(page) " of " counter(pages);font:8pt Arial,sans-serif;color:#777}}}';
+function printWith(land){let st=document.getElementById('pgstyle');if(!st){st=document.createElement('style');st.id='pgstyle';document.head.appendChild(st)}
+  st.textContent='@media print{@page{size:A4 '+(land?'landscape':'portrait')+';margin:12mm 10mm 14mm}}@media print{@page{@bottom-center{content:"Page " counter(page) " of " counter(pages);font:8pt Arial,sans-serif;color:#777}}}';
   const done=()=>{st.remove();window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);window.print()}
+function rptPrint(){printWith(RPT.land)}
 function loadLib(src){return new Promise((ok,no)=>{if(window.html2pdf)return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('Could not load the PDF library (internet needed). Use "Print / Save PDF" instead.'));document.head.appendChild(s)})}
 async function rptPDF(){const e=$('#rdoc');if(!e)return;loader('Generating PDF…');const z=e.style.zoom;
   try{await loadLib(HTML2PDF);e.style.zoom=1;e.classList.add('pdfing');await new Promise(r=>setTimeout(r,60));

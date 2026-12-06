@@ -1,0 +1,14 @@
+/* ===== Audit log ===== */
+.aut { font-size: 13px; }
+.aut td { vertical-align: top; }
+.adt { width: 100%; font-size: 12px; background: var(--bg); }
+.adt th { font-size: 11px; }
+.adt td { word-break: break-word; }
+.adet > td { background: transparent; }
+.mcard.wide { max-width: 980px; max-height: 86vh; overflow: auto; }
+@media print {
+  .aud, .aud td, .aud th, .aud table { color: #111 !important; background: #fff !important; }
+  .adet { display: table-row !important; }
+  .tw { overflow: visible !important; }
+  .aut tr { break-inside: avoid; }
+}
