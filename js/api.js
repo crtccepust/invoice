@@ -15,7 +15,7 @@ async function rpc(action,data={},ld){const u=API();if(!u)throw new Error('Serve
     try{r=await fetch(u,{method:'POST',body:JSON.stringify({action,token:SES&&SES.token,...data})})}catch(e){throw new Error('Cannot reach the server. Check your internet connection and the Server URL.')}
     try{j=await r.json()}catch(e){throw new Error('Unexpected reply from the server. Check that the Web app is deployed as "Execute as: Me" with access "Anyone", using the latest version.')}
     if(j.error==='auth'){endSession('Your session has expired. Please sign in again.');throw new Error('auth')}
-    if(!j.ok)throw new Error(j.error||'Server error');return j}
+    if(!j.ok)throw new Error(j.error==='Unknown action'?'The server (Apps Script) is out of date. Paste the latest server/Code.gs, then Deploy → Manage deployments → ✏️ Edit → Version: New version → Deploy.':(j.error||'Server error'));return j}
   finally{if(ld)unloader()}}
 function persist(){clearTimeout(timer);if(can('write'))timer=setTimeout(save,1200)}
 async function save(){if(!can('write'))return;
